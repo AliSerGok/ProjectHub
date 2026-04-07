@@ -18,10 +18,16 @@ model User {
   email         String
   emailVerified Boolean   @default(false)
   image         String?
+  country       String?
+  phone         String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
-  sessions      Session[]
-  accounts      Account[]
+  sessions       Session[]
+  accounts       Account[]
+  projectMembers ProjectMember[]
+  assignedTasks  Task[]    @relation("assignee")
+  createdTasks   Task[]    @relation("creator")
+  comments       Comment[]
 
   @@unique([email])
   @@map("user")
@@ -73,4 +79,80 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+model Project {
+  id          String @id @default(cuid())
+  name        String 
+  description String?
+  slug        String @unique
+  color       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  members     ProjectMember[]
+  tasks       Task[]
+  labels      Label[]
+}
+
+model ProjectMember {
+  id        String @id @default(cuid())
+  role      String @default("MEMBER")
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@index([userId])
+  @@map("project_member")
+}
+
+model Task {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  status      String    @default("BACKLOG")
+  priority    String    @default("MEDIUM")
+  order       Int       @default(0)
+  dueDate     DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  projectId   String
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assigneeId  String?
+  assignee    User?     @relation("assignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  creatorId   String
+  creator     User      @relation("creator", fields: [creatorId], references: [id], onDelete: Cascade)
+  labels      Label[]
+  comments    Comment[]
+
+  @@index([projectId])
+  @@index([assigneeId])
+  @@map("task")
+}
+
+model Label {
+  id        String  @id @default(cuid())
+  name      String
+  color     String
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks     Task[]
+
+  @@index([projectId])
+  @@map("label")
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+  @@map("comment")
 }
