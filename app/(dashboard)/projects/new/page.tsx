@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCreateProject } from "@/hooks/use-create-project";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 
 const colors = [
     { name: "Red", value: "#ef4444" },
@@ -38,6 +39,7 @@ export default function CreateProjectPage() {
                 setName("");
                 setDescription("");
                 setColor("#6b7280");
+                toast.success("Project created successfully!")
 
             },
             onError: (error) => {

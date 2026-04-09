@@ -16,6 +16,11 @@ export type ProjectMember = {
     projectId: string;
     userId: string;
     role: "OWNER" | "ADMIN" | "MEMBER";
+    user?: {
+        id: string;
+        name: string;
+        email: string;
+    };
 };
 
 export type Task = {
@@ -31,6 +36,16 @@ export type Task = {
     creatorId: string;
     createdAt: string;
     updatedAt: string;
+};
+
+export type CreateTask = {
+    title: string;
+    description?: string;
+    status: "BACKLOG" | "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE";
+    priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+    dueDate?: string;
+    projectId: string;
+    assigneeId?: string;
 };
 
 export type Label = {

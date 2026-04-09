@@ -19,6 +19,5 @@ async function createProject(data: CreateProjectData) {
 export function useCreateProject() {
     return useMutation({
         mutationFn: (data: CreateProjectData) => createProject(data),
-
     })
 }

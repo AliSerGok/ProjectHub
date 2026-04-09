@@ -8,7 +8,7 @@ export async function GET(req: Request, {params} : {params: Promise<{slug: strin
     if (!session) return NextResponse.json({error: "Unauthorized"}, {status: 401})
     const project = await prisma.project.findUnique({
         where: {slug},
-        include: {members: true, tasks: true}
+        include: {members: {include: {user: {select: {id: true, name: true, email: true}}}}, tasks: true}
 })
 if (!project) return NextResponse.json({ error: "Project Not Found"}, {status: 404})
 return NextResponse.json(project)
